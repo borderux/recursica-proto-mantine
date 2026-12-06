@@ -8,6 +8,9 @@ import { MantineProvider } from "@mantine/core";
 import { RecursicaThemeProvider } from "@recursica/adapter-mantine-v8";
 import { BrowserRouter } from "react-router";
 import App from "./App.tsx";
+// The Forge export's manifest: components it configures (Pagination, for its
+// Button variants) read it from RecursicaThemeProvider and throw without it.
+import manifest from "../recursica_manifest.json";
 
 // There is no real backend for these static prototypes — /api/* requests
 // are always intercepted by MSW, in dev and in production builds alike.
@@ -23,7 +26,7 @@ enableMocking().then(() => {
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <MantineProvider>
-        <RecursicaThemeProvider theme="light">
+        <RecursicaThemeProvider theme="light" manifest={manifest}>
           <BrowserRouter basename={import.meta.env.BASE_URL}>
             <App />
           </BrowserRouter>
