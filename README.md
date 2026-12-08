@@ -5,14 +5,26 @@ agents, built on the Recursica design system. Home (`/`) lists every
 prototype in the project; each one lives at its own `/prototypes/<slug>`
 page and can't affect any other.
 
-## Github Pages & PR Previews
+## Publishing
 
-You can view the current application at [https://borderux.github.io/recursica-proto-template](https://borderux.github.io/recursica-proto-template/) Every pull request also gets its own preview build, deployed under `pr-preview/pr-<number>/` on the same site and linked automatically in the PR description.
+Publishing is your choice; nothing is published unless you set it up.
+
+- **On your own computer:** `npm run publish:local` builds the app and serves
+  the built site at http://localhost:4173. Add `-- --host` to share it on your
+  network.
+- **On GitHub Pages:** set the repository variable `PUBLISH_TO_GITHUB_PAGES` to
+  `true` (Settings → Secrets and variables → Actions → Variables), and turn on
+  Pages once (Settings → Pages, source "Deploy from a branch" → `gh-pages`,
+  after the first deploy creates that branch). Each push to `main` then
+  publishes the app, and each pull request gets its own preview under
+  `pr-preview/pr-<number>/`, linked in the PR description. This template's own
+  site is at
+  [https://borderux.github.io/recursica-proto-mantine](https://borderux.github.io/recursica-proto-mantine/).
 
 ## Using Theme Forge to update styles
 
 You can publish new themes by creating pull requests directly from [https://forge.recursica.com](https://forge.recursica.com).
-Your pull request will have a preview build you can review your styles changes.
+When GitHub Pages is on, your pull request gets a preview build where you can review your style changes.
 
 ## Switching the Recursica adapter
 

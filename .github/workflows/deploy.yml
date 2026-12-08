@@ -1,4 +1,9 @@
-# Deploys the prototype app to GitHub Pages on every push to main.
+# Deploys the prototype app to GitHub Pages on every push to main, but only
+# in a repo that opts in: set the repository variable PUBLISH_TO_GITHUB_PAGES
+# to `true` (Settings → Secrets and variables → Actions → Variables). Without
+# it this workflow skips, and nothing is published. Repos made from this
+# template that publish another way (their own server, or `npm run
+# publish:local` on someone's computer) leave the variable unset.
 #
 # Adapted from recursica-adapter-mantine-v8's deploy-storybook.yml (same
 # mechanism: JamesIves/github-pages-deploy-action pushing to gh-pages), with
@@ -32,6 +37,7 @@ permissions:
 
 jobs:
   deploy:
+    if: vars.PUBLISH_TO_GITHUB_PAGES == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
