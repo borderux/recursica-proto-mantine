@@ -1,6 +1,6 @@
 # Everything that needs to happen for a pull request against main, in one
-# workflow: verify the app builds/lints/type-checks, and deploy that same
-# build as a live preview. This used to be two workflows (a check job that
+# workflow: verify the app builds/lints/type-checks, and — in a repo that
+# publishes to GitHub Pages — deploy that same build as a live preview. This used to be two workflows (a check job that
 # installed + built, and a separate preview job that installed + built
 # again) — merged into one so a PR only pays for install/build once, not
 # twice.
@@ -10,6 +10,11 @@
 # lint check, and the production build all at once — there's no separate
 # check-types/lint step here because that would just be a third and fourth
 # repetition of work `build` already fails on.
+#
+# The preview is optional, like deploy.yml: it runs only when the repository
+# variable PUBLISH_TO_GITHUB_PAGES is `true`. Without it the PR still gets the
+# build check, built for the site root (`/`), and nothing is published or
+# written into the PR description.
 #
 # Preview deploy via rossjrw/pr-preview-action, same as
 # recursica-adapter-mantine-v8's own deploy-pr-preview.yml (publishing under
@@ -42,10 +47,14 @@ concurrency: preview-${{ github.ref }}
 
 jobs:
   build-and-preview:
+    # A closed PR only has a preview to tear down, and only when previews are on.
+    if: github.event.action != 'closed' || vars.PUBLISH_TO_GITHUB_PAGES == 'true'
     runs-on: ubuntu-latest
+    env:
+      PAGES: ${{ vars.PUBLISH_TO_GITHUB_PAGES == 'true' }}
     steps:
       - name: Add pending message to PR description
-        if: github.event.action != 'closed'
+        if: env.PAGES == 'true' && github.event.action != 'closed'
         uses: actions/github-script@v7
         with:
           script: |
@@ -81,18 +90,20 @@ jobs:
 
       # Type-checks, lints, and builds in one command — see header comment.
       # Failing here (bad types, lint errors, or a broken build) fails the PR
-      # check; nothing downstream runs.
+      # check; nothing downstream runs. Built for the preview's path when
+      # previews are on, for the site root otherwise.
       - name: Build
         if: github.event.action != 'closed'
-        run: npm run build -- --base=/${{ github.event.repository.name }}/pr-preview/pr-${{ github.event.number }}/
+        run: npm run build -- --base=${{ env.PAGES == 'true' && format('/{0}/pr-preview/pr-{1}/', github.event.repository.name, github.event.number) || '/' }}
 
       - name: Add SPA fallback for client-side routing
-        if: github.event.action != 'closed'
+        if: env.PAGES == 'true' && github.event.action != 'closed'
         run: cp dist/index.html dist/404.html
 
       - name: Deploy preview
-        # No `if` needed — `action: auto` deploys on open/reopen/sync and
-        # tears down on close.
+        # Only when previews are on. `action: auto` deploys on
+        # open/reopen/sync and tears down on close.
+        if: env.PAGES == 'true'
         id: preview
         uses: rossjrw/pr-preview-action@v1
         with:

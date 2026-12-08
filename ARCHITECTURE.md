@@ -61,6 +61,7 @@ See `src/routes/prototypes/demo/` for a full working example (text/number inputs
 | `dev`                     | `vite` dev server                                                |
 | `build`                   | `format` → `lint:fix` → `lint` → `tsc -b` → `vite build`         |
 | `preview`                 | Serve the production build locally                               |
+| `publish:local`           | `build`, then serve it locally (http://localhost:4173)           |
 | `lint` / `lint:fix`       | `eslint .` (with/without `--fix`)                                |
 | `format` / `format:check` | `prettier --write` / `--check` over the whole tree               |
 | `check-types`             | `tsc -b`                                                         |
@@ -68,8 +69,10 @@ See `src/routes/prototypes/demo/` for a full working example (text/number inputs
 
 ## CI (`.github/workflows/`)
 
-- **`pull-request.yml`** — on every PR to `main`, one job, one install/build (no duplicate work across separate check/preview workflows): `npm run build` (which itself chains format → lint:fix → lint → tsc -b → vite build, so this single step is the type-check, the lint check, and the build) with `--base=/<repo>/pr-preview/pr-<number>/`, then publishes that build as a live preview via `rossjrw/pr-preview-action` and posts the link into an "App preview" section of the PR description. A failing build/lint/type-check fails the PR and skips the preview. Tears the preview down automatically on PR close.
-- **`deploy.yml`** — on push to `main`: builds the app with `--base=/<repo>/` (repo name read from the GitHub context, not hardcoded, since this is a template) and publishes `dist/` to the `gh-pages` branch via `JamesIves/github-pages-deploy-action`. Copies `index.html` to `404.html` in the build output so GitHub Pages serves the app (not a real 404) for react-router deep links.
+GitHub Pages is opt-in. Both workflows publish only when the repository variable `PUBLISH_TO_GITHUB_PAGES` is `true`; without it, PRs still get the build check and nothing is published. Repos that publish another way leave it unset.
+
+- **`pull-request.yml`** — on every PR to `main`, one job, one install/build (no duplicate work across separate check/preview workflows): `npm run build` (which itself chains format → lint:fix → lint → tsc -b → vite build, so this single step is the type-check, the lint check, and the build) with `--base=/<repo>/pr-preview/pr-<number>/` (or `/` when Pages is off), then, when Pages is on, publishes that build as a live preview via `rossjrw/pr-preview-action` and posts the link into an "App preview" section of the PR description. A failing build/lint/type-check fails the PR and skips the preview. Tears the preview down automatically on PR close.
+- **`deploy.yml`** — on push to `main`, when Pages is on: builds the app with `--base=/<repo>/` (repo name read from the GitHub context, not hardcoded, since this is a template) and publishes `dist/` to the `gh-pages` branch via `JamesIves/github-pages-deploy-action`. Copies `index.html` to `404.html` in the build output so GitHub Pages serves the app (not a real 404) for react-router deep links.
   - **First-time setup** (not done by the workflow): GitHub Pages must be enabled once in repo Settings → Pages, source "Deploy from a branch" → `gh-pages`, after the first `deploy.yml` run creates that branch.
 
 ## App structure
