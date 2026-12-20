@@ -1,6 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@mantine/core/styles.css";
+// The date pickers' own styles (DatePickerInput, DateInput, Calendar…), after
+// core's, as Mantine's docs say. @mantine/dates is a dependency already.
+import "@mantine/dates/styles.css";
 import "../recursica_variables_scoped.css";
 import "./recursica_fonts.css";
 import "@recursica/adapter-mantine-v8/style.css";
