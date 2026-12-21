@@ -19,7 +19,7 @@
     "@mantine/core": "^8.3.18",
     "@mantine/dates": "^8.3.18",
     "@mantine/hooks": "^8.3.18",
-    "@recursica/adapter-mantine-v8": "^1.7.0",
+    "@recursica/adapter-mantine-v8": "^1.10.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-hook-form": "^7.87.0",
