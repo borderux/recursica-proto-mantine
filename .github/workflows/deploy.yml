@@ -22,6 +22,11 @@
 #    links load the app instead of a real 404. Safe because the build uses
 #    absolute (not relative) asset paths, so it works regardless of how deep
 #    the requested path is.
+#
+# Who may write: npm and the build run in the `build` job, whose token can
+# read and nothing else. The `deploy` job may write, so it never runs npm or a
+# script of this repo: it publishes the built files as they are. Every action
+# is pinned to a full commit, because a tag can be moved to other code.
 
 name: Deploy to GitHub Pages
 
@@ -29,22 +34,22 @@ on:
   push:
     branches: [main]
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
-permissions:
-  contents: write
-  pages: write
-  id-token: write
+permissions: {}
 
 jobs:
-  deploy:
+  build:
     if: vars.PUBLISH_TO_GITHUB_PAGES == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: "24"
           cache: "npm"
@@ -60,8 +65,34 @@ jobs:
       - name: Add SPA fallback for client-side routing
         run: cp dist/index.html dist/404.html
 
+      - name: Hand the built files to the deploy job
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: app
+          path: dist
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the gh-pages branch
+    steps:
+      # The deploy step needs a git checkout to work in; nothing of it runs.
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Get the built files
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: app
+          path: dist
+
       - name: Deploy to GitHub Pages
-        uses: JamesIves/github-pages-deploy-action@v4
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
           folder: "./dist"
           branch: gh-pages
