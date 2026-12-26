@@ -1,9 +1,14 @@
 # Everything that needs to happen for a pull request against main, in one
 # workflow: verify the app builds/lints/type-checks, and — in a repo that
-# publishes to GitHub Pages — deploy that same build as a live preview. This used to be two workflows (a check job that
-# installed + built, and a separate preview job that installed + built
-# again) — merged into one so a PR only pays for install/build once, not
-# twice.
+# publishes to GitHub Pages — deploy that same build as a live preview. The
+# app is installed and built once.
+#
+# Who may write: a pull request's own code runs only in the `build` job, whose
+# token can read and nothing else. The built files go to the `preview` job as
+# an artifact. That job may write, so it never runs npm or anything from the
+# pull request: it checks out main's side and publishes the files as they are.
+# Keep it that way when you add a step. Every action is pinned to a full
+# commit, because a tag can be moved to other code.
 #
 # `npm run build` already chains format → lint:fix → lint → tsc -b → vite
 # build (see package.json), so a single build step is the type-check, the
@@ -35,27 +40,22 @@ on:
     types: [opened, reopened, synchronize, closed]
     branches: [main]
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
-permissions:
-  contents: write
-  pages: write
-  id-token: write
-  pull-requests: write
+permissions: {}
 
 # Allow concurrent deployments for different PRs
 concurrency: preview-${{ github.ref }}
 
 jobs:
-  build-and-preview:
-    # A closed PR only has a preview to tear down, and only when previews are on.
-    if: github.event.action != 'closed' || vars.PUBLISH_TO_GITHUB_PAGES == 'true'
+  # Runs no code from the pull request: it only edits the description. A pull
+  # request from a fork gets a token that can't write, so it gets no preview.
+  announce:
+    if: vars.PUBLISH_TO_GITHUB_PAGES == 'true' && github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    env:
-      PAGES: ${{ vars.PUBLISH_TO_GITHUB_PAGES == 'true' }}
+    permissions:
+      pull-requests: write
     steps:
       - name: Add pending message to PR description
-        if: env.PAGES == 'true' && github.event.action != 'closed'
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |
             const prNumber = context.payload.pull_request?.number;
@@ -72,18 +72,27 @@ jobs:
               body: newBody
             });
 
+  # Runs the pull request's own code, with a token that can only read.
+  build:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      PAGES: ${{ vars.PUBLISH_TO_GITHUB_PAGES == 'true' }}
+    steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        if: github.event.action != 'closed'
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: "24"
           cache: "npm"
 
       - name: Install dependencies
-        if: github.event.action != 'closed'
         run: npm ci
         env:
           HUSKY: 0
@@ -93,19 +102,53 @@ jobs:
       # check; nothing downstream runs. Built for the preview's path when
       # previews are on, for the site root otherwise.
       - name: Build
-        if: github.event.action != 'closed'
         run: npm run build -- --base=${{ env.PAGES == 'true' && format('/{0}/pr-preview/pr-{1}/', github.event.repository.name, github.event.number) || '/' }}
 
       - name: Add SPA fallback for client-side routing
-        if: env.PAGES == 'true' && github.event.action != 'closed'
+        if: env.PAGES == 'true'
         run: cp dist/index.html dist/404.html
 
-      - name: Deploy preview
-        # Only when previews are on. `action: auto` deploys on
-        # open/reopen/sync and tears down on close.
+      - name: Hand the built files to the preview job
         if: env.PAGES == 'true'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: app
+          path: dist
+          if-no-files-found: error
+          retention-days: 1
+
+  # May write, so it runs nothing from the pull request: no npm, no script, no
+  # checkout of its branch. Deploys on open/reopen/sync once the build passed,
+  # and tears the preview down on close.
+  preview:
+    needs: [announce, build]
+    if: >-
+      !cancelled() && vars.PUBLISH_TO_GITHUB_PAGES == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action == 'closed' || needs.build.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the gh-pages branch
+      pull-requests: write # the description and the preview comment
+    steps:
+      # The deploy step needs a git checkout to work in: main's side, never the pull request's.
+      - name: Checkout the base commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - name: Get the built files
+        if: github.event.action != 'closed'
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: app
+          path: dist
+
+      - name: Deploy preview
+        # `action: auto` deploys on open/reopen/sync and tears down on close.
         id: preview
-        uses: rossjrw/pr-preview-action@v1
+        uses: rossjrw/pr-preview-action@873417d2df72380da1f3978378fb58560bcde976 # v1.8.2
         with:
           source-dir: ./dist
           preview-branch: gh-pages
@@ -118,7 +161,7 @@ jobs:
 
       - name: Update PR description with app preview URL
         if: steps.preview.outputs.deployment-action == 'deploy'
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         env:
           PREVIEW_URL: ${{ steps.preview.outputs.preview-url }}
         with:
