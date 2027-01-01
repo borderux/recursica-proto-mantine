@@ -84,9 +84,7 @@ export function StartPage({
                 >
                   {role.name}
                 </Button>
-                <Text>
-                  {role.can ?? "Nobody has decided what this role can do."}
-                </Text>
+                {role.can && <Text>{role.can}</Text>}
               </Stack>
             ))}
           </Stack>

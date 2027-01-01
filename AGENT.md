@@ -116,7 +116,7 @@ the list of built versions. A part with nothing to show is left out.
 - Does the design know more than one kind of user? Add a colocated `roles.ts`
   exporting `roles: Role[]` (`Role` from `src/routes/roles.ts`), each with an
   `id`, a `name`, and `can`, one line about what the role can do. Leave
-  `can` out when nobody has decided it. The landing page then says so.
+  `can` out when nobody has decided it.
 - Read the chosen role with `usePrototypeRole()` (`src/routes/roles.ts`), and
   let it decide the menu, the pages and the buttons. Check it on a page too,
   not only in the menu: a link can name any page.

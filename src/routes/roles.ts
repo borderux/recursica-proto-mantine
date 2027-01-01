@@ -11,7 +11,7 @@ export interface Role {
   /** Shown on the landing page's button, such as "Manager". */
   name: string;
   /** One line about what this role can do. Leave it out when nobody has
-   * decided it: the landing page then says so. */
+   * decided it. */
   can?: string;
 }
 
