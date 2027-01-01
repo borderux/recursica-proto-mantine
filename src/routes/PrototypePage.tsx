@@ -5,6 +5,11 @@ import { RoleContext, roleIn, rolesOf, type Role } from "./roles";
 import { StartPage } from "./StartPage";
 import { isStart, startSearch } from "./startAddress";
 
+// The same left edge as the app below: the theme's own, and never less than 16
+// pixels in all, for a theme that has none.
+const EDGE =
+  "max(0px, calc(16px - var(--recursica_brand_layer_0_properties_padding, 0px)))";
+
 /**
  * The small control above a prototype, outside its design: as whom it's looked
  * at, and the way back to the landing page. It takes its own line, so it never
@@ -13,7 +18,7 @@ import { isStart, startSearch } from "./startAddress";
 function BackToStart({ role }: { role: Role | undefined }) {
   const [params] = useSearchParams();
   return (
-    <Container fluid py="xs">
+    <Container fluid px={EDGE} pt="xs" pb="lg">
       <Group gap="md" justify="space-between">
         <Text variant="caption">
           {role ? `Viewing as ${role.name}` : "Prototype"}
