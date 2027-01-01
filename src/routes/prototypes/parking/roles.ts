@@ -6,6 +6,7 @@ export const roles: Role[] = [
     id: "employee",
     name: "Employee",
     can: "Can reserve a free spot. Can't see who reserved the others.",
+    screens: ["spots"],
   },
   {
     id: "manager",

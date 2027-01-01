@@ -124,8 +124,13 @@ the list of built versions. A part with nothing to show is left out.
   (`new URLSearchParams(prev)`), or the role gets lost.
 - Keep made-up data in the mock API's memory, not in the page's state, so a
   change made as one role is there for the next.
-- A prototype's own UI never shows the role switch. The small control above it
-  does, outside the design.
+- Is a page for some roles only, and does `?screen=` name the pages? Give each
+  other role `screens`, the names it can open. Whoever switches to that role
+  from a page it doesn't have gets its first page.
+- A prototype's own UI never shows the role switch. The small dark control on
+  top of the page does, outside the design (`src/routes/PrototypeControl.tsx`).
+  Don't restyle it, don't leave room for it, and don't count it as a part of
+  the design.
 - See `src/routes/prototypes/parking/` for a complete example.
 
 ## Routing & state

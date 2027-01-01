@@ -13,6 +13,9 @@ export interface Role {
   /** One line about what this role can do. Leave it out when nobody has
    * decided it. */
   can?: string;
+  /** The `?screen=` names this role can open, when some are for others only.
+   * Whoever switches to it from another page gets its first page then. */
+  screens?: string[];
 }
 
 interface RolesModule {

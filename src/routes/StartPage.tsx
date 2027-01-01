@@ -1,4 +1,4 @@
-import { Link as RouterLink, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import {
   Button,
   Container,
@@ -8,6 +8,7 @@ import {
   Text,
 } from "@recursica/adapter-mantine-v8";
 import type { Prototype } from "./prototypes";
+import { NewTab } from "./NewTab";
 import { roleIn, rolesOf } from "./roles";
 import { openSearch, startSearch, storiesOf } from "./startAddress";
 import { placeOf, useVersions, type Version } from "./versions";
@@ -79,7 +80,7 @@ export function StartPage({
               <Stack key={role.id} gap={4} align="flex-start">
                 <Button
                   renderRoot={(props) => (
-                    <RouterLink to={openSearch(role.id)} {...props} />
+                    <NewTab to={openSearch(role.id)} {...props} />
                   )}
                 >
                   {role.name}
@@ -92,7 +93,7 @@ export function StartPage({
           <Stack align="flex-start">
             <Button
               renderRoot={(props) => (
-                <RouterLink to={openSearch(undefined)} {...props} />
+                <NewTab to={openSearch(undefined)} {...props} />
               )}
             >
               Open prototype
@@ -122,7 +123,7 @@ export function StartPage({
               <Stack key={x.id} gap={4} align="flex-start">
                 <Link
                   renderRoot={(props) => (
-                    <RouterLink to={openSearch(lastRole, x)} {...props} />
+                    <NewTab to={openSearch(lastRole, x)} {...props} />
                   )}
                 >
                   {x.name}
@@ -134,8 +135,8 @@ export function StartPage({
         )}
 
         <Text variant="caption">
-          What you change stays when you switch roles. A reload or another
-          version starts with fresh made-up data.
+          What you change stays when you switch the view inside the prototype.
+          Every new tab starts with fresh made-up data.
         </Text>
       </Stack>
     </Container>

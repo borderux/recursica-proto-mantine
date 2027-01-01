@@ -1,3 +1,4 @@
+import type { Role } from "./roles";
 import type { Story } from "./stories";
 
 interface StoriesModule {
@@ -39,5 +40,21 @@ export function openSearch(
   if (story) out.set("story", String(story.id));
   // without either, the address would be the landing page's again
   if (out.size === 0) out.set("open", "1");
+  return `?${out}`;
+}
+
+/**
+ * The address that shows the open page as another role. A role that doesn't
+ * have that page gets its own first page, in the same story.
+ */
+export function roleSearch(params: URLSearchParams, role: Role): `?${string}` {
+  const out = new URLSearchParams(params);
+  const screen = params.get("screen");
+  if (screen && role.screens && !role.screens.includes(screen)) {
+    for (const key of params.keys()) if (key !== "story") out.delete(key);
+  }
+  // a person the address names belongs to the role before
+  out.delete("person");
+  out.set("as", role.id);
   return `?${out}`;
 }

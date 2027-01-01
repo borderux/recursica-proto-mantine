@@ -89,7 +89,7 @@ src/
     Prototype.tsx  # <Prototype> wrapper every prototype renders through —
                    #   always mounts StoriesPanel, even with no stories
     PrototypePage.tsx # A prototype's route: its landing page, or the prototype
-                   #   under the small control that leads back
+    PrototypeControl.tsx # The small dark control on top of a prototype
     StartPage.tsx  # The landing page: roles, versions, stories
     startAddress.ts # Which address shows it, and the links between the two
     roles.ts       # `Role` type + `usePrototypeRole` — the `?as=<id>`

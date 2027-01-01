@@ -57,8 +57,17 @@ roles from step 5.
 - **Stories**: a link each. It opens the prototype as the role used last, or as
   the first one.
 
-Each part with nothing to show is left out. Inside the prototype, a small
-control above the design names the role and leads back.
+Each part with nothing to show is left out. The roles and the stories open in a
+new tab, and each new tab starts with fresh made-up data. Another version opens
+in the same tab, since it leads to its own landing page.
+
+### The control on top of a prototype
+
+Inside a prototype, one small dark control stands at the top, in the center. It
+says as whom the prototype is looked at, such as "Manager view", or "Prototype"
+when there are no roles. Its menu switches to another role in the same tab,
+leads back to the landing page, or hides the control until the page is loaded
+again. It takes no room from the design, and nothing of the theme reaches it.
 
 ### Roles
 
@@ -78,6 +87,10 @@ The prototype reads the chosen one with `usePrototypeRole()` and decides what
 it sees. Made-up data that changed stays when the role changes. A reload starts
 it fresh.
 
+When `?screen=` names the pages and a role doesn't have all of them, give it
+`screens`, the names it can open. Whoever switches to it from another page gets
+its first page then.
+
 ### Addresses
 
 - `/prototypes/<name>` — the landing page. `?start` shows it too, and keeps
@@ -85,7 +98,7 @@ it fresh.
 - `?as=manager&story=2` — the prototype as that role, in that story. A page's
   own params, such as `&screen=waiting-list`, go with it.
 - Any other param opens the prototype as well, as the first role.
-- `&picture` leaves the small control out, for a picture of the design alone.
+- `&picture` leaves the control out, for a picture of the design alone.
 
 ### Versions
 
