@@ -36,10 +36,79 @@ Ask whether the designer wants to see this prototype in more than one
 state — different data, or different API behavior (success, empty, error,
 slow). If so, each state becomes a **story** — see below.
 
-## 5. Build it
+## 5. Ask about roles
+
+Ask who uses it. Does a manager see or do something that others don't? Each
+kind of user becomes a **role** — see below.
+
+## 6. Build it
 
 Create `src/routes/prototypes/<name>/index.tsx` per AGENT.md's mechanical
-steps, using the data/API entries from step 3 and the stories from step 4.
+steps, using the data/API entries from step 3, the stories from step 4 and the
+roles from step 5.
+
+## The landing page
+
+`/prototypes/<name>` opens the landing page first. It shows:
+
+- the title and description from `meta`,
+- **View as**: a button for each role, with a line about what it can do,
+- **Versions**: the newest first, each with its date and what changed,
+- **Stories**: what the prototype can be looked at with.
+
+Each part with nothing to show is left out. Inside the prototype, a small
+control above the design names the role and leads back.
+
+### Roles
+
+`src/routes/prototypes/<name>/roles.ts` exports `roles: Role[]` (`Role` from
+`src/routes/roles.ts`):
+
+```ts
+import type { Role } from "../../roles";
+
+export const roles: Role[] = [
+  { id: "employee", name: "Employee", can: "Can reserve a free spot." },
+  { id: "manager", name: "Manager", can: "Can free a reserved spot." },
+];
+```
+
+The prototype reads the chosen one with `usePrototypeRole()` and decides what
+it sees. Made-up data that changed stays when the role changes. A reload starts
+it fresh.
+
+### Addresses
+
+- `/prototypes/<name>` — the landing page. `?start` shows it too, and keeps
+  the role and the story chosen.
+- `?as=manager&story=2` — the prototype as that role, in that story. A page's
+  own params, such as `&screen=waiting-list`, go with it.
+- Any other param opens the prototype as well, as the first role.
+- `&picture` leaves the small control out, for a picture of the design alone.
+
+### Versions
+
+A server that keeps several built versions serves each at
+`/<name>/<version>/`, which is Vite's `--base`, and the list at
+`/<name>/versions.json`:
+
+```json
+{
+  "versions": [
+    {
+      "version": "r1",
+      "date": "2027-01-01T10:00:00Z",
+      "changes": ["Menu: new"]
+    }
+  ]
+}
+```
+
+The newest comes first. The page reads the list when it opens, since a built
+version can't know the later ones. Without a list it shows only its own
+version, and on the dev server none.
+
+See `src/routes/prototypes/parking/` for a complete, working example.
 
 ## Stories
 
@@ -96,7 +165,7 @@ without a `stories` prop) — that's what makes the picker panel open via
   story is a plain, shareable link.
 - `?story` (no value) or `?stories` (any value, or none) — opens the story
   picker panel instead of selecting a story.
-- No `story` param, or one that doesn't match a known id — falls back to
+- No `story` param in an address that opens the prototype, or one that doesn't match a known id — falls back to
   the first story in the array.
 
 ### The picker panel

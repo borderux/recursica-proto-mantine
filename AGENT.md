@@ -101,10 +101,32 @@ for the full process. If so:
   handler set).
 - The URL convention: `?story=1` selects a story directly; `?story` (no
   value) or `?stories` opens the story-picker panel instead.
-- **Stories are a hidden feature.** Unless the designer explicitly asks for
-  it, a prototype's own UI must never surface the word "story", a button/link
-  that opens the panel, or the current story's name — the panel is reached
-  only by adding the search param to the URL by hand.
+- **Stories stay out of the design.** The landing page lists them (see
+  below). Unless the designer explicitly asks for it, a prototype's own UI
+  must never surface the word "story", a button/link that opens the panel, or
+  the current story's name.
+
+## Landing page and roles
+
+`/prototypes/<slug>` opens the prototype's landing page, never the prototype
+itself. `src/routes/` builds it from what the prototype's folder holds, so
+don't build one in a prototype: its `meta`, `roles.ts`, `stories.ts`, and
+the list of built versions. A part with nothing to show is left out.
+
+- Does the design know more than one kind of user? Add a colocated `roles.ts`
+  exporting `roles: Role[]` (`Role` from `src/routes/roles.ts`), each with an
+  `id`, a `name`, and `can`, one line about what the role can do. Leave
+  `can` out when nobody has decided it. The landing page then says so.
+- Read the chosen role with `usePrototypeRole()` (`src/routes/roles.ts`), and
+  let it decide the menu, the pages and the buttons. Check it on a page too,
+  not only in the menu: a link can name any page.
+- `?as=<id>` names the role. Keep the other params when you set one
+  (`new URLSearchParams(prev)`), or the role gets lost.
+- Keep made-up data in the mock API's memory, not in the page's state, so a
+  change made as one role is there for the next.
+- A prototype's own UI never shows the role switch. The small control above it
+  does, outside the design.
+- See `src/routes/prototypes/parking/` for a complete example.
 
 ## Routing & state
 
@@ -155,20 +177,16 @@ adapter exposes, not on a specific adapter's ref-forwarding — see Forms in
   prototype's own folder, other than the app chrome under `src/routes/`,
   the registry (`src/routes/prototypes/index.ts`), the stories convention
   (`src/routes/stories.ts`, `src/routes/StoriesPanel.tsx`,
-  `src/routes/Prototype.tsx`), and the mock data/API folders (`src/data/`,
+  `src/routes/Prototype.tsx`), the roles convention (`src/routes/roles.ts`),
+  and the mock data/API folders (`src/data/`,
   `src/api/`) described above.
 - Don't edit `src/App.tsx` or `src/routes/Home.tsx` just to add a
   prototype; the folder convention handles routing and listing for you.
 - Use forms for any user input that is submitted to the back-end.
 - Prototype the failure cases too: empty, error, and malformed-data states,
   not just the happy path.
-  <<<<<<< Updated upstream
-- **Modes are a hidden feature** (see Modes above) — never expose a
-  mode-switching element or mention modes in a prototype's UI.
-  =======
-- **Stories are a hidden feature** (see Stories above) — never expose a
-  story-switching element or mention stories in a prototype's UI.
-  > > > > > > > Stashed changes
+- **Stories and the role switch stay out of the design** (see above) — never
+  expose an element that switches them in a prototype's UI.
 - Before considering work done, run `npm run check-types` and
   `npm run lint`.
 - Don't commit. Leave changes staged/unstaged for the human to review and
