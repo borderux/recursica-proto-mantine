@@ -8,7 +8,7 @@ import {
   Text,
 } from "@recursica/adapter-mantine-v8";
 import type { Prototype } from "./prototypes";
-import { rolesOf } from "./roles";
+import { roleIn, rolesOf } from "./roles";
 import { openSearch, startSearch, storiesOf } from "./startAddress";
 import { placeOf, useVersions, type Version } from "./versions";
 
@@ -26,19 +26,22 @@ function VersionEntry({
   isNewest: boolean;
   href: string;
 }) {
-  const name = `Version ${entry.version}${isNewest ? " (newest)" : ""}`;
+  const name = `${entry.number ? `Version ${entry.number}` : isShown ? "This version" : "Earlier version"}${isNewest ? " (newest)" : ""}`;
+  const about = [entry.date && day(entry.date), isShown && "Open now"];
   return (
     <Stack gap={4}>
       {isShown ? (
         <Text>
-          <strong>{name}, chosen</strong>
+          <strong>{name}</strong>
         </Text>
       ) : (
         <Link href={href}>{name}</Link>
       )}
-      {entry.date && <Text variant="caption">{day(entry.date)}</Text>}
-      {entry.changes.map((change) => (
-        <Text key={change}>{change}</Text>
+      {about.some(Boolean) && (
+        <Text variant="caption">{about.filter(Boolean).join(" · ")}</Text>
+      )}
+      {entry.changes.map((change, at) => (
+        <Text key={at}>{change}</Text>
       ))}
     </Stack>
   );
@@ -59,8 +62,7 @@ export function StartPage({
   const stories = storiesOf(slug);
   const versions = useVersions(slug);
   const place = placeOf(slug);
-  const story =
-    stories.find((x) => String(x.id) === params.get("story")) ?? stories[0];
+  const lastRole = roleIn(roles, params)?.id;
 
   return (
     <Container size="sm" py="xl">
@@ -77,7 +79,7 @@ export function StartPage({
               <Stack key={role.id} gap={4} align="flex-start">
                 <Button
                   renderRoot={(props) => (
-                    <RouterLink to={openSearch(role.id, story)} {...props} />
+                    <RouterLink to={openSearch(role.id)} {...props} />
                   )}
                 >
                   {role.name}
@@ -92,7 +94,7 @@ export function StartPage({
           <Stack align="flex-start">
             <Button
               renderRoot={(props) => (
-                <RouterLink to={openSearch(undefined, story)} {...props} />
+                <RouterLink to={openSearch(undefined)} {...props} />
               )}
             >
               Open prototype
@@ -117,30 +119,16 @@ export function StartPage({
 
         {stories.length > 1 && (
           <Stack gap="md">
-            <Stack gap={4}>
-              <Heading order={2}>Stories</Heading>
-              <Text>
-                {roles.length > 0
-                  ? "Choose a story first, then a role."
-                  : "Choose a story, then open the prototype."}
-              </Text>
-            </Stack>
+            <Heading order={2}>Stories</Heading>
             {stories.map((x) => (
               <Stack key={x.id} gap={4} align="flex-start">
-                <Button
-                  variant={x === story ? "solid" : "outline"}
-                  aria-pressed={x === story}
+                <Link
                   renderRoot={(props) => (
-                    <RouterLink
-                      to={startSearch(params, x)}
-                      replace
-                      preventScrollReset
-                      {...props}
-                    />
+                    <RouterLink to={openSearch(lastRole, x)} {...props} />
                   )}
                 >
                   {x.name}
-                </Button>
+                </Link>
                 <Text>{x.description}</Text>
               </Stack>
             ))}

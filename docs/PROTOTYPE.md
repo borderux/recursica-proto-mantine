@@ -54,7 +54,8 @@ roles from step 5.
 - the title and description from `meta`,
 - **View as**: a button for each role, with a line about what it can do,
 - **Versions**: the newest first, each with its date and what changed,
-- **Stories**: what the prototype can be looked at with.
+- **Stories**: a link each. It opens the prototype as the role used last, or as
+  the first one.
 
 Each part with nothing to show is left out. Inside the prototype, a small
 control above the design names the role and leads back.
@@ -80,7 +81,7 @@ it fresh.
 ### Addresses
 
 - `/prototypes/<name>` — the landing page. `?start` shows it too, and keeps
-  the role and the story chosen.
+  the role used last.
 - `?as=manager&story=2` — the prototype as that role, in that story. A page's
   own params, such as `&screen=waiting-list`, go with it.
 - Any other param opens the prototype as well, as the first role.
@@ -97,6 +98,7 @@ A server that keeps several built versions serves each at
   "versions": [
     {
       "version": "r1",
+      "number": 2,
       "date": "2027-01-01T10:00:00Z",
       "changes": ["Menu: new"]
     }
@@ -104,7 +106,8 @@ A server that keeps several built versions serves each at
 }
 ```
 
-The newest comes first. The page reads the list when it opens, since a built
+The newest comes first. `number` is what the page calls it, "Version 2". It has
+to stay when another version is removed. The page reads the list when it opens, since a built
 version can't know the later ones. Without a list it shows only its own
 version, and on the dev server none.
 

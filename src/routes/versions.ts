@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 export interface Version {
   /** Its folder's name, such as `r2`. */
   version: string;
+  /** What people call it: 2 is "Version 2". It stays when another version goes. */
+  number?: number;
   /** When it was built, as an ISO date. */
   date?: string;
   /** What changed in it, a sentence or a page's name each. */
@@ -36,10 +38,11 @@ export function readVersions(json: unknown): Version[] {
     if (typeof item?.version !== "string" || !NAME.test(item.version)) {
       return [];
     }
-    const { version, date, changes } = item;
+    const { version, number, date, changes } = item;
     return [
       {
         version,
+        ...(Number.isInteger(number) ? { number } : {}),
         ...(typeof date === "string" && !Number.isNaN(Date.parse(date))
           ? { date }
           : {}),

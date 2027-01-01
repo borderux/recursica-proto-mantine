@@ -20,31 +20,19 @@ export const storiesOf = (slug: string): Story[] =>
 export const isStart = (params: URLSearchParams): boolean =>
   params.size === 0 || params.has("start");
 
-/** What the landing page keeps in the address: the role and the story. */
-function kept(params: URLSearchParams): URLSearchParams {
+/** The address of the landing page. It keeps the role used last, for the stories. */
+export function startSearch(params: URLSearchParams): `?${string}` {
   const out = new URLSearchParams();
-  for (const name of ["as", "story"]) {
-    const value = params.get(name);
-    if (value) out.set(name, value);
-  }
-  return out;
-}
-
-/** The address of the landing page, with the role and the story as they are. */
-export function startSearch(
-  params: URLSearchParams,
-  story?: Story,
-): `?${string}` {
-  const out = kept(params);
-  if (story) out.set("story", String(story.id));
+  const role = params.get("as");
+  if (role) out.set("as", role);
   out.set("start", "1");
   return `?${out}`;
 }
 
-/** The address that opens the prototype as a role, with a story. */
+/** The address that opens the prototype as a role, in a story or as it normally is. */
 export function openSearch(
   role: string | undefined,
-  story: Story | undefined,
+  story?: Story,
 ): `?${string}` {
   const out = new URLSearchParams();
   if (role) out.set("as", role);
