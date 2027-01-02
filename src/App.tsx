@@ -1,6 +1,7 @@
 import { Navigate, Routes, Route } from "react-router";
 import Home from "./routes/Home";
 import UsageInfo from "./routes/UsageInfo";
+import { PrototypePage } from "./routes/PrototypePage";
 import { prototypes } from "./routes/prototypes";
 
 function App() {
@@ -8,11 +9,11 @@ function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/usage-info" element={<UsageInfo />} />
-      {prototypes.map(({ slug, Component }) => (
+      {prototypes.map((prototype) => (
         <Route
-          key={slug}
-          path={`/prototypes/${slug}`}
-          element={<Component />}
+          key={prototype.slug}
+          path={`/prototypes/${prototype.slug}`}
+          element={<PrototypePage prototype={prototype} />}
         />
       ))}
       {/* Catches unmatched paths (e.g. bare /prototypes, typos) — without

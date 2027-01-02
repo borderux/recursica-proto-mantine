@@ -35,7 +35,7 @@ function UsageInfo() {
             Add <code>?story</code> or <code>?stories</code> to the end of any
             prototype&apos;s URL to open the story picker. It lists every story
             available for that prototype by name and description — click one to
-            switch to it.
+            switch to it. The prototype&apos;s start page lists them too.
           </Text>
           {firstPrototype && (
             <Button

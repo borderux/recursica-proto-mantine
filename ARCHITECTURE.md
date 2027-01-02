@@ -88,10 +88,18 @@ src/
     StoriesPanel.tsx # Slide-out (right) picker UI for a prototype's stories
     Prototype.tsx  # <Prototype> wrapper every prototype renders through —
                    #   always mounts StoriesPanel, even with no stories
+    PrototypePage.tsx # A prototype's route: its landing page, or the prototype
+    PrototypeControl.tsx # The small dark control on top of a prototype
+    StartPage.tsx  # The landing page: roles, versions, stories
+    startAddress.ts # Which address shows it, and the links between the two
+    roles.ts       # `Role` type + `usePrototypeRole` — the `?as=<id>`
+                   #   convention
+    versions.ts    # Reads versions.json, the list of built versions
     prototypes/    # index.ts auto-discovers every <slug>/index.tsx below it
       <slug>/      #   and registers it at /prototypes/<slug> — no manual
         index.tsx  #   route or Home wiring needed to add one
         stories.ts #   optional: this prototype's `stories: Story[]`
+        roles.ts   #   optional: this prototype's `roles: Role[]`
   data/            # Mock datasets shared across prototypes
     index.ts       # Registry: auto-discovers every <name>/index.ts below
     <name>/        #   a typed, JSDoc'd data array; import it directly
